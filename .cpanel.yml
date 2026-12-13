@@ -1,8 +1,6 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=$HOME/asht-app
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -R app components lib mysql public scripts data middleware.js next.config.mjs package.json package-lock.json postcss.config.mjs server.cjs $DEPLOYPATH/
+    - export DEPLOYPATH=$HOME/repositories/asht-deploy
     - cd $DEPLOYPATH && npm install
     - cd $DEPLOYPATH && npm run build
