@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Blocks, ChevronDown, Code2, Globe2, LockKeyhole, Menu, Moon, PanelsTopLeft, ShoppingBag, Sun, Tag, X } from 'lucide-react';
+import { ArrowRight, Blocks, ChevronDown, Code2, Globe2, Menu, Moon, PanelsTopLeft, ShoppingBag, Sun, Tag, X } from 'lucide-react';
 import Brand from './brand';
 
 const SERVICE_ICONS = { blocks: Blocks, globe: Globe2, panels: PanelsTopLeft, shop: ShoppingBag, code: Code2 };
@@ -17,11 +17,6 @@ export default function SiteHeader({ text, copy, theme, setTheme, onOpenAdmin, n
   const headerPromo = copy?.headerPromo ?? 'Solusi teknologi untuk bisnis yang terus berkembang';
   const customTicker = (copy?.headerTickerCustom || '').trim();
   const portfolioTickerItems = Array.isArray(copy?.portfolioItems) ? copy.portfolioItems : [];
-
-  function openAdmin() {
-    setMobileMenuOpen(false);
-    onOpenAdmin();
-  }
 
   function chooseService(service) {
     onSelectMenu('services');
@@ -187,13 +182,6 @@ export default function SiteHeader({ text, copy, theme, setTheme, onOpenAdmin, n
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
             <button
-              onClick={openAdmin}
-              className="hidden h-10 items-center gap-2 rounded-md bg-violet-600 px-4 text-xs font-extrabold text-white transition hover:bg-violet-500 active:bg-violet-700 sm:flex"
-            >
-              <LockKeyhole size={14} />
-              Masuk Admin
-            </button>
-            <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 text-white transition hover:bg-white/10 active:text-white xl:hidden"
               aria-label="Buka navigasi"
@@ -266,13 +254,6 @@ export default function SiteHeader({ text, copy, theme, setTheme, onOpenAdmin, n
                   </button>
                 )
               )}
-              <button
-                onClick={openAdmin}
-                className="flex items-center gap-2 rounded px-3 py-2.5 text-left text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
-              >
-                <LockKeyhole size={15} />
-                Masuk Admin
-              </button>
             </nav>
           </div>
         )}

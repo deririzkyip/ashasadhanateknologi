@@ -6,12 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:migrate": "node scripts/migrate-to-mysql.mjs",
+    "admin:create": "node scripts/create-admin-user.mjs",
+    "deploy:package": "node scripts/prepare-cpanel-deployment.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
+    "mysql2": "^3.15.3",
     "next": "^15.1.4",
-    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

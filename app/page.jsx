@@ -13,6 +13,7 @@ import PortfolioSection from '../components/site/portfolio-section';
 import ServicesSection from '../components/site/services-section';
 import SiteHeader from '../components/site/header';
 import { DEFAULT_CONTENT, STORAGE_CONTENT, UI } from '../lib/site-content';
+import { hideAppLoading, showAppLoading } from '../components/loading-logo';
 
 export default function HomePage() {
   const [theme, setTheme] = useState('light');
@@ -26,6 +27,7 @@ export default function HomePage() {
   const [activeMenu, setActiveMenu] = useState('home');
   const [activeService, setActiveService] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [ready, setReady] = useState(false);
   const text = UI.id;
   const copy = content.id ?? DEFAULT_CONTENT.id;
@@ -89,10 +91,14 @@ export default function HomePage() {
         }
       })
       .catch(() => {});
-    fetch('/api/auth', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => setAuthenticated(Boolean(data?.authenticated)))
-      .catch(() => setAuthenticated(false));
+    if (window.location.pathname === '/admin') {
+      setAdminOpen(true);
+      fetch('/api/auth', { cache: 'no-store' })
+        .then((response) => response.json())
+        .then((data) => setAuthenticated(Boolean(data?.authenticated)))
+        .catch(() => setAuthenticated(false));
+      window.history.replaceState(null, '', '/admin');
+    }
     setReady(true);
   }, []);
 
@@ -315,29 +321,39 @@ export default function HomePage() {
 
   function selectMenu(id) {
     setActiveMenu(id);
-    if (id !== 'services') setActiveService(null);
+    setActiveService(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function selectService(title) {
     setActiveMenu('services');
-    setActiveService(title);
+    setActiveService(title || null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function saveContent() {
+    showAppLoading();
+    setSaveError('');
     try {
       localStorage.setItem(STORAGE_CONTENT, JSON.stringify(content));
     } catch {
       // Ignore storage quota errors.
     }
-    await fetch('/api/content', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ content: content.id }),
-    }).catch(() => {});
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 2400);
+    try {
+      const response = await fetch('/api/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: content.id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result?.error || 'Gagal menyimpan perubahan.');
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 2400);
+    } catch (error) {
+      setSaveError(error?.message || 'Gagal menyimpan perubahan.');
+    } finally {
+      window.setTimeout(hideAppLoading, 350);
+    }
   }
 
   async function signIn(event) {
@@ -350,27 +366,29 @@ export default function HomePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data?.authenticated) {
-        setAuthenticated(true);
-        setPassword('');
-        setLoginError('');
-      } else {
-        setLoginError(data?.error || text.loginError);
-      }
-    } catch {
-      setLoginError('Gagal terhubung ke server autentikasi.');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result?.error || 'Gagal masuk ke panel admin.');
+      setAuthenticated(true);
+      setPassword('');
+    } catch (error) {
+      setLoginError(error?.message || 'Gagal terhubung ke server autentikasi.');
     } finally {
       setLoginLoading(false);
     }
   }
 
   async function signOut() {
-    await fetch('/api/auth', { method: 'DELETE' }).catch(() => {});
-    setAuthenticated(false);
-    setPassword('');
-    setAdminOpen(false);
+    setSaveError('');
+    try {
+      const response = await fetch('/api/auth', { method: 'DELETE' });
+      if (!response.ok) throw new Error('Sesi admin belum dapat ditutup.');
+      setAuthenticated(false);
+      setPassword('');
+    } catch (error) {
+      setSaveError(error?.message || 'Gagal keluar dari panel admin.');
+    }
   }
+
 
   return (
     <main className="flex min-h-[100svh] flex-col overflow-x-clip">
@@ -395,7 +413,7 @@ export default function HomePage() {
         )}
         {selectedMenu?.id === 'about' && <AboutSection copy={copy} text={text} />}
         {selectedMenu?.id === 'services' && (
-          <ServicesSection copy={copy} text={text} onSelectMenu={selectMenu} activeService={activeService} />
+          <ServicesSection copy={copy} text={text} onSelectMenu={selectMenu} onSelectService={selectService} activeService={activeService} />
         )}
         {selectedMenu?.id === 'portfolio' && (
           <PortfolioSection copy={copy} menu={selectedMenu} onSelectMenu={selectMenu} />
@@ -458,6 +476,7 @@ export default function HomePage() {
         removeMenu={removeMenu}
         saveContent={saveContent}
         saved={saved}
+        saveError={saveError}
       />
     </main>
   );

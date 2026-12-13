@@ -24,8 +24,8 @@ export async function GET(_request, context) {
     const relPath = segments.join('/');
     const pool = await ensureSchema().catch(() => null);
     if (pool) {
-      const { rows } = await pool.query(
-        'SELECT mime_type, data FROM uploaded_files WHERE path = $1',
+      const [rows] = await pool.execute(
+        'SELECT mime_type, data FROM uploaded_files WHERE path = ?',
         [relPath]
       );
       if (rows[0]?.data) {

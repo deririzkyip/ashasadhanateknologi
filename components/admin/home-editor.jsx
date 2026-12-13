@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { ImagePlus, Loader2, RotateCcw } from 'lucide-react';
 import Field from './field';
 import { deleteServerImages } from './image-gallery-field';
+import { hideAppLoading, showAppLoading } from '../loading-logo';
 
 export default function HomeEditor({ content, onChange }) {
   const fileInputRef = useRef(null);
@@ -26,6 +27,7 @@ export default function HomeEditor({ content, onChange }) {
     if (!file) return;
 
     setUploading(true);
+    showAppLoading();
     setError('');
     try {
       const formData = new FormData();
@@ -51,6 +53,7 @@ export default function HomeEditor({ content, onChange }) {
       setError(err?.message || 'Gagal mengunggah foto beranda.');
     } finally {
       setUploading(false);
+      window.setTimeout(hideAppLoading, 350);
     }
   }
 

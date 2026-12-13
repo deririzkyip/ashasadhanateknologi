@@ -56,7 +56,7 @@ function resolveUploadFilePath(cleanRel) {
 
 export async function POST(request) {
   if (!(await isAuthenticatedSession())) {
-    return NextResponse.json({ error: 'Sesi admin tidak valid. Silakan login kembali.' }, { status: 401 });
+    return NextResponse.json({ error: 'Login admin diperlukan.' }, { status: 401 });
   }
   try {
     const formData = await request.formData();
@@ -103,10 +103,11 @@ export async function POST(request) {
       const mimeType = EXT_TO_MIME[ext] || file.type || 'image/png';
 
       if (pool) {
-        await pool.query(
+        await pool.execute(
           `INSERT INTO uploaded_files (path, folder, mime_type, data)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (path) DO UPDATE SET mime_type = EXCLUDED.mime_type, data = EXCLUDED.data`,
+           VALUES (?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE folder = VALUES(folder),
+             mime_type = VALUES(mime_type), data = VALUES(data)`,
           [relPath, folder, mimeType, buffer]
         );
       } else {
@@ -119,7 +120,7 @@ export async function POST(request) {
       });
     }
 
-    return NextResponse.json({ files: uploaded, source: pool ? 'supabase' : 'local' }, { status: 201 });
+    return NextResponse.json({ files: uploaded, source: pool ? 'mysql' : 'local' }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
       { error: error?.message || 'Gagal mengunggah gambar ke server.' },
@@ -130,7 +131,7 @@ export async function POST(request) {
 
 export async function DELETE(request) {
   if (!(await isAuthenticatedSession())) {
-    return NextResponse.json({ error: 'Sesi admin tidak valid. Silakan login kembali.' }, { status: 401 });
+    return NextResponse.json({ error: 'Login admin diperlukan.' }, { status: 401 });
   }
   try {
     const body = await request.json().catch(() => ({}));
@@ -150,7 +151,7 @@ export async function DELETE(request) {
       if (!cleanRel) continue;
 
       if (pool) {
-        await pool.query('DELETE FROM uploaded_files WHERE path = $1', [cleanRel]);
+        await pool.execute('DELETE FROM uploaded_files WHERE path = ?', [cleanRel]);
       }
 
       const target = resolveUploadFilePath(cleanRel);

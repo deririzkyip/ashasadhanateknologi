@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, CheckCircle2, Loader2, Mail, Phone } from 'lucide-react';
 import Reveal from './reveal';
+import { hideAppLoading, showAppLoading } from '../loading-logo';
 
 export default function ContactSection({ copy, text }) {
   const [name, setName] = useState('');
@@ -13,6 +14,7 @@ export default function ContactSection({ copy, text }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    showAppLoading();
     setSending(true);
     setStatus({ type: '', text: '' });
     try {
@@ -34,6 +36,7 @@ export default function ContactSection({ copy, text }) {
       setStatus({ type: 'error', text: 'Terjadi kesalahan jaringan. Silakan coba lagi.' });
     } finally {
       setSending(false);
+      window.setTimeout(hideAppLoading, 350);
     }
   }
 

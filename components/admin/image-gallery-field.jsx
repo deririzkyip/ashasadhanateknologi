@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { hideAppLoading, showAppLoading } from '../loading-logo';
 
 export async function deleteServerImages(urls) {
   const list = (Array.isArray(urls) ? urls : [urls]).filter(
@@ -34,6 +35,7 @@ export default function ImageGalleryField({
     if (fileList.length === 0) return;
 
     setUploading(true);
+    showAppLoading();
     setError('');
     try {
       const formData = new FormData();
@@ -59,6 +61,7 @@ export default function ImageGalleryField({
       setError(err?.message || 'Gagal mengunggah gambar ke server.');
     } finally {
       setUploading(false);
+      window.setTimeout(hideAppLoading, 350);
     }
   }
 

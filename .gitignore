@@ -6,6 +6,9 @@ out/
 !.env.example
 data/
 public/uploads/
+deployment/cpanel/upload/
+deployment/cpanel/asht-cpanel-update/
+deployment/cpanel/asht-cpanel-update.zip
 *.log
 .DS_Store
 Thumbs.db

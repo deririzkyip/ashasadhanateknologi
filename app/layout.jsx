@@ -1,4 +1,5 @@
 import './globals.css';
+import LoadingLogo from '../components/loading-logo';
 
 export const metadata = {
   title: 'ASHA SADHANA TEKNOLOGI',
@@ -13,7 +14,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <LoadingLogo />
+        {children}
+      </body>
     </html>
   );
 }

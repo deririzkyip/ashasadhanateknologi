@@ -41,7 +41,7 @@ function mapDbRow(row) {
 }
 
 async function fetchDbMessages(pool) {
-  const { rows } = await pool.query(
+  const [rows] = await pool.execute(
     'SELECT id, name, email, message, is_read, created_at FROM contact_messages ORDER BY created_at DESC'
   );
   return rows.map(mapDbRow);
@@ -49,14 +49,13 @@ async function fetchDbMessages(pool) {
 
 export async function GET() {
   if (!(await isAuthenticatedSession())) {
-    return NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 });
+    return NextResponse.json({ error: 'Login admin diperlukan.' }, { status: 401 });
   }
-
   const pool = await ensureSchema().catch(() => null);
   if (pool) {
     const messages = await fetchDbMessages(pool);
     return NextResponse.json(
-      { messages, stats: buildStats(messages), source: 'supabase' },
+      { messages, stats: buildStats(messages), source: 'mysql' },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -94,11 +93,11 @@ export async function POST(request) {
 
     const pool = await ensureSchema().catch(() => null);
     if (pool) {
-      await pool.query(
-        'INSERT INTO contact_messages (id, name, email, message, is_read, created_at) VALUES ($1, $2, $3, $4, FALSE, $5)',
+      await pool.execute(
+        'INSERT INTO contact_messages (id, name, email, message, is_read, created_at) VALUES (?, ?, ?, ?, FALSE, ?)',
         [id, name, email, message, createdAt]
       );
-      return NextResponse.json({ ok: true, id, source: 'supabase' }, { status: 201 });
+      return NextResponse.json({ ok: true, id, source: 'mysql' }, { status: 201 });
     }
 
     const messages = await readLocalMessages();
@@ -115,22 +114,21 @@ export async function POST(request) {
 
 export async function PATCH(request) {
   if (!(await isAuthenticatedSession())) {
-    return NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 });
+    return NextResponse.json({ error: 'Login admin diperlukan.' }, { status: 401 });
   }
-
   const body = await request.json().catch(() => ({}));
   const pool = await ensureSchema().catch(() => null);
 
   if (pool) {
     if (body?.markAllRead) {
-      await pool.query('UPDATE contact_messages SET is_read = TRUE WHERE is_read = FALSE');
+      await pool.execute('UPDATE contact_messages SET is_read = TRUE WHERE is_read = FALSE');
     } else {
       const id = String(body?.id || '');
       const read = Boolean(body?.read);
-      await pool.query('UPDATE contact_messages SET is_read = $1 WHERE id = $2', [read, id]);
+      await pool.execute('UPDATE contact_messages SET is_read = ? WHERE id = ?', [read, id]);
     }
     const messages = await fetchDbMessages(pool);
-    return NextResponse.json({ messages, stats: buildStats(messages), source: 'supabase' });
+    return NextResponse.json({ messages, stats: buildStats(messages), source: 'mysql' });
   }
 
   const messages = await readLocalMessages();
@@ -143,17 +141,16 @@ export async function PATCH(request) {
 
 export async function DELETE(request) {
   if (!(await isAuthenticatedSession())) {
-    return NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 });
+    return NextResponse.json({ error: 'Login admin diperlukan.' }, { status: 401 });
   }
-
   const body = await request.json().catch(() => ({}));
   const id = String(body?.id || '');
   const pool = await ensureSchema().catch(() => null);
 
   if (pool) {
-    await pool.query('DELETE FROM contact_messages WHERE id = $1', [id]);
+    await pool.execute('DELETE FROM contact_messages WHERE id = ?', [id]);
     const messages = await fetchDbMessages(pool);
-    return NextResponse.json({ messages, stats: buildStats(messages), source: 'supabase' });
+    return NextResponse.json({ messages, stats: buildStats(messages), source: 'mysql' });
   }
 
   const messages = await readLocalMessages();

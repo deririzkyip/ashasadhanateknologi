@@ -5,15 +5,18 @@ import {
   createSessionToken,
   getClientKey,
   getSessionCookieOptions,
-  isAuthenticatedSession,
+  getAuthenticatedAdmin,
   recordFailedAttempt,
   SESSION_COOKIE,
   verifyCredentials,
 } from '../../../lib/auth';
 
 export async function GET() {
-  const authenticated = await isAuthenticatedSession();
-  return NextResponse.json({ authenticated }, { headers: { 'Cache-Control': 'no-store' } });
+  const admin = await getAuthenticatedAdmin();
+  return NextResponse.json(
+    { authenticated: Boolean(admin), user: admin?.username || null },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
 
 export async function POST(request) {
@@ -31,7 +34,18 @@ export async function POST(request) {
   const username = body?.username;
   const password = body?.password;
 
-  if (!verifyCredentials(username, password)) {
+  let admin;
+  try {
+    admin = await verifyCredentials(username, password);
+  } catch (error) {
+    console.error('Admin authentication database error:', error);
+    return NextResponse.json(
+      { error: 'Database admin belum tersedia. Periksa konfigurasi MySQL server.' },
+      { status: 503 }
+    );
+  }
+
+  if (!admin) {
     const result = recordFailedAttempt(clientKey);
     if (result.locked) {
       return NextResponse.json(
@@ -46,9 +60,9 @@ export async function POST(request) {
   }
 
   clearAttempts(clientKey);
-  const token = createSessionToken(String(username).trim());
+  const token = createSessionToken(admin);
   const isHttps = request.headers.get('x-forwarded-proto') === 'https' || request.url.startsWith('https://');
-  const response = NextResponse.json({ authenticated: true });
+  const response = NextResponse.json({ authenticated: true, user: admin.username });
   response.cookies.set({ ...getSessionCookieOptions(isHttps), value: token });
   return response;
 }
@@ -62,6 +76,7 @@ export async function DELETE() {
     sameSite: 'strict',
     path: '/',
     maxAge: 0,
+    secure: process.env.NODE_ENV === 'production',
   });
   return response;
 }

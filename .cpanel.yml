@@ -3,4 +3,4 @@ deployment:
   tasks:
     - export DEPLOYPATH=$HOME/repositories/asht-deploy
     - cd $DEPLOYPATH && npm install
-    - cd $DEPLOYPATH && npm run build
+    - cd $DEPLOYPATH && RAYON_NUM_THREADS=1 UV_THREADPOOL_SIZE=2 npm run build
