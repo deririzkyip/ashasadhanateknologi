@@ -122,7 +122,7 @@ export default function MessagesEditor({ onUnreadChange }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-md border border-[var(--line)] bg-[var(--surface)] p-4">
           <p className="text-[11px] font-bold tracking-[.06em] text-[var(--muted)]">TOTAL PESAN</p>
           <p className="display-font mt-1 text-3xl font-black text-[var(--ink)]">{stats.total}</p>

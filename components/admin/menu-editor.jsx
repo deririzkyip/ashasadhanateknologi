@@ -29,8 +29,8 @@ export default function MenuEditor({ menus, onUpdate, onAdd, onRemove, onSelectT
           const isCoreMenu = CORE_MENU_TABS.has(menu.id);
           return (
             <div key={menu.id} className="rounded-md border border-[var(--line)] bg-[var(--surface)] p-3">
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="min-w-0 flex-1">
                   <Field
                     label={`Nama menu ${index + 1}`}
                     value={menu.title}
@@ -41,7 +41,7 @@ export default function MenuEditor({ menus, onUpdate, onAdd, onRemove, onSelectT
                   <button
                     type="button"
                     onClick={() => onSelectTab(menu.id)}
-                    className="mb-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--orange)] hover:text-[var(--orange)]"
+                    className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--paper)] px-3 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--orange)] hover:text-[var(--orange)] sm:w-auto"
                   >
                     Edit isi menu
                     <ArrowRight size={13} />
@@ -52,7 +52,7 @@ export default function MenuEditor({ menus, onUpdate, onAdd, onRemove, onSelectT
                   onClick={() => onRemove(menu.id)}
                   aria-label={`Hapus ${menu.title}`}
                   title="Hapus menu"
-                  className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[var(--line)] text-[var(--muted)] transition hover:border-red-400 hover:text-red-500"
+                  className="flex h-10 w-full shrink-0 items-center justify-center rounded-md border border-[var(--line)] text-[var(--muted)] transition hover:border-red-400 hover:text-red-500 sm:mb-0.5 sm:w-10"
                 >
                   <Trash2 size={16} />
                 </button>

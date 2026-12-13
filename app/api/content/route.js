@@ -25,9 +25,11 @@ export async function GET() {
   try {
     const pool = await ensureSchema();
     if (pool) {
-      const { rows } = await pool.query('SELECT data FROM site_content WHERE id = $1', ['main']);
+      const [rows] = await pool.execute('SELECT data FROM site_content WHERE id = ?', ['main']);
+      const row = rows[0];
+      const content = typeof row?.data === 'string' ? JSON.parse(row.data) : row?.data;
       return NextResponse.json(
-        { content: rows[0]?.data ?? null, source: 'supabase' },
+        { content: content ?? null, source: 'mysql' },
         { headers: { 'Cache-Control': 'no-store' } }
       );
     }
@@ -44,7 +46,7 @@ export async function GET() {
 
 export async function PUT(request) {
   if (!(await isAuthenticatedSession())) {
-    return NextResponse.json({ error: 'Sesi admin tidak valid.' }, { status: 401 });
+    return NextResponse.json({ error: 'Login admin diperlukan.' }, { status: 401 });
   }
 
   const body = await request.json().catch(() => ({}));
@@ -56,17 +58,21 @@ export async function PUT(request) {
   try {
     const pool = await ensureSchema();
     if (pool) {
-      await pool.query(
-        `INSERT INTO site_content (id, data, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
-        ['main', JSON.stringify(content)]
+      await pool.execute(
+        `INSERT INTO site_content (id, data)
+         VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE data = ?`,
+        ['main', JSON.stringify(content), JSON.stringify(content)]
       );
-      return NextResponse.json({ ok: true, source: 'supabase' });
+      await pool.execute(
+        'INSERT INTO content_history (content_snapshot) VALUES (?)',
+        [JSON.stringify(content)]
+      );
+      return NextResponse.json({ ok: true, source: 'mysql' });
     }
   } catch (err) {
     return NextResponse.json(
-      { error: err?.message || 'Gagal menyimpan konten ke Supabase.' },
+      { error: err?.message || 'Gagal menyimpan konten ke MySQL.' },
       { status: 500 }
     );
   }

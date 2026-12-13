@@ -28,7 +28,7 @@ export default function LoginForm({ username, setUsername, password, setPassword
               required
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              className="mt-2 w-full rounded-md border border-[var(--line)] bg-[var(--paper)] px-3 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--orange)] focus:ring-2 focus:ring-[var(--orange)]/15"
+              className="mt-2 w-full rounded-md border border-[var(--line)] bg-[var(--paper)] px-3 py-2.5 text-base text-[var(--ink)] outline-none transition focus:border-[var(--orange)] focus:ring-2 focus:ring-[var(--orange)]/15 sm:text-sm"
             />
           </label>
           <label className="block text-sm font-semibold text-[var(--ink)]">
@@ -40,7 +40,7 @@ export default function LoginForm({ username, setUsername, password, setPassword
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full rounded-md border border-[var(--line)] bg-[var(--paper)] py-2.5 pl-3 pr-10 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--orange)] focus:ring-2 focus:ring-[var(--orange)]/15"
+                className="w-full rounded-md border border-[var(--line)] bg-[var(--paper)] py-2.5 pl-3 pr-10 text-base text-[var(--ink)] outline-none transition focus:border-[var(--orange)] focus:ring-2 focus:ring-[var(--orange)]/15 sm:text-sm"
               />
               <button
                 type="button"

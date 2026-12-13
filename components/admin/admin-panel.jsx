@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { LockKeyhole, X } from 'lucide-react';
 import ContentEditor from './content-editor';
 import LoginForm from './login-form';
@@ -37,7 +38,25 @@ export default function AdminPanel({
   removeMenu,
   saveContent,
   saved,
+  saveError,
 }) {
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -51,11 +70,11 @@ export default function AdminPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-title"
-        className="admin-panel flex h-full w-full max-w-[780px] flex-col overflow-hidden border-l border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] shadow-2xl"
+        className="admin-panel flex h-[100dvh] w-full max-w-[780px] flex-col overflow-hidden border-l border-[var(--line)] bg-[var(--paper)] text-[var(--ink)] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-4 sm:px-7">
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--line)] px-4 py-3 sm:px-7 sm:py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--navy)] text-white">
+            <span className="hidden h-10 w-10 items-center justify-center rounded-md bg-[var(--navy)] text-white sm:flex">
               <LockKeyhole size={18} />
             </span>
             <div>
@@ -77,7 +96,6 @@ export default function AdminPanel({
         </div>
         {!authenticated ? (
           <LoginForm
-            text={text}
             username={username}
             setUsername={setUsername}
             password={password}
@@ -88,7 +106,7 @@ export default function AdminPanel({
           />
         ) : (
           <>
-            <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-3 sm:px-7">
+            <div className="flex shrink-0 items-center justify-between border-b border-[var(--line)] px-4 py-2.5 sm:px-7 sm:py-3">
               <p className="text-sm font-bold text-[var(--ink)]">{text.editCopy}</p>
               <button onClick={onSignOut} className="text-xs font-bold text-[var(--muted)] hover:text-[var(--orange)]">
                 {text.logout}
@@ -116,13 +134,16 @@ export default function AdminPanel({
               onRemoveBlogImage={removeBlogImage}
               onReorderBlogImage={reorderBlogImage}
             />
-            <div className="flex items-center justify-between border-t border-[var(--line)] bg-[var(--surface)] px-5 py-4 sm:px-7">
-              <button onClick={onClose} className="text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]">
-                {text.cancel}
-              </button>
+            <div className="admin-action-bar flex shrink-0 items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 sm:px-7 sm:py-4">
+              <div className="min-w-0">
+                <button onClick={onClose} className="min-h-10 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]">
+                  {text.cancel}
+                </button>
+                {saveError ? <p role="alert" className="mt-1 max-w-[360px] text-xs font-semibold text-red-600 sm:max-w-[420px]">{saveError}</p> : null}
+              </div>
               <button
                 onClick={saveContent}
-                className="h-10 rounded-md bg-[var(--orange)] px-4 text-sm font-bold text-white transition hover:bg-[var(--orange-deep)]"
+                className="h-10 shrink-0 rounded-md bg-[var(--orange)] px-4 text-sm font-bold text-white transition hover:bg-[var(--orange-deep)]"
               >
                 {saved ? text.saved : text.save}
               </button>
